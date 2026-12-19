@@ -43,8 +43,20 @@ jobs:
         fi
         echo "Base commit: $BASE_COMMIT"
 
+        DIFF=$(git diff --name-status $BASE_COMMIT HEAD || true)
+        if [ -n "$DIFF" ]; then
+          echo "Changed files:"
+          echo "$DIFF"
+          # Filter out deleted JSON files and check if there are any other changes
+          OTHER_CHANGES=$(echo "$DIFF" | grep -vE '^D[[:space:]]+.*\.json$' || true)
+          if [ -z "$OTHER_CHANGES" ]; then
+            echo "Only JSON files deleted, skipping checks."
+            exit 0
+          fi
+        fi
+
         # Get list of added or modified JSON files in subdirectories
-        git diff --diff-filter=AM --name-only $BASE_COMMIT HEAD | grep '.*/.*\.json$' > changed_json_files.txt || true
+        echo "$DIFF" | grep -E '^[AM][[:space:]]+.*/.*\.json$' | cut -f2- > changed_json_files.txt || true
 
         # Run check.py on each existing JSON file
         if [ -s changed_json_files.txt ]; then
