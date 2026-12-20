@@ -92,3 +92,11 @@ YEAR_2027ALPHA7_FILES = glob(["2027_alpha7/*.json"])
     cache_directory = cache_directory,
     vendor_file = f,
 ) for f in YEAR_2027ALPHA7_FILES]
+
+YEAR_2027_1_1_FILES = glob(["2027.1-1/*.json"])
+[vendordep_check_test(
+    allowable_errors = 0,
+    allowable_warnings = None,
+    cache_directory = cache_directory,
+    vendor_file = f,
+) for f in YEAR_2027_1_1_FILES]

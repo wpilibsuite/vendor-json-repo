@@ -1,8 +1,94 @@
 [
+    {
+    "uuid": "d820cc26-74e3-11ec-90d6-0242ac120003",
+    "name": "AdvantageKit",
+    "description": "Simulation replay and logging framework",
+    "website": "https://docs.advantagekit.org",
+    "instructions": "https://docs.advantagekit.org/getting-started/installation/vscode-welcome"
+  },
+  {
+    "uuid": "b5e23f0a-dac9-4ad2-8dd6-02767c520aca",
+    "name": "ChoreoLib",
+    "description": "Library for Choreo trajectory following",
+    "website": "https://github.com/SleipnirGroup/Choreo"
+  },
+  {
+    "uuid": "65592ce1-2251-4a31-8e4b-2df20dacebe4",
+    "name": "DogLog",
+    "description": "Simpler logging for FRC",
+    "website": "https://doglog.dev/"
+  },
   {
     "uuid": "eebd34fc-a6d3-48a2-a286-ac1cec59ab89",
     "name": "LumynLabs",
     "description": "Vendor library for interfacing with ConnectorX and ConnectorX Animate",
     "website": "https://docs.lumynlabs.com/"
+  },
+  {
+    "uuid": "1b42324f-17c6-4875-8e77-1c312bc8c786",
+    "name": "PathplannerLib",
+    "description": "PathPlanner's powerful robot-side vendor library",
+    "website": "https://pathplanner.dev/pathplannerlib.html"
+  },
+  {
+    "uuid": "e995de00-2c64-4df5-8831-c1441420ff19",
+    "name": "CTRE-Phoenix (v6)",
+    "description": "Libraries for Phoenix 6 devices",
+    "website": "https://docs.ctr-electronics.com/"
+  },
+  {
+    "uuid": "e7900d8d-826f-4dca-a1ff-182f658e98af",
+    "name": "CTRE-Phoenix Replay (v6)",
+    "description": "Libraries for Phoenix 6 devices with Hoot Replay",
+    "website": "https://docs.ctr-electronics.com/"
+  },
+  {
+    "uuid": "151ecca8-670b-4026-8160-cdd2679ef2bd",
+    "name": "ReduxLib",
+    "description": "Redux Robotics",
+    "website": "https://docs.reduxrobotics.com/reduxlib"
+  },
+  {
+    "uuid": "3f48eb8c-50fe-43a6-9cb7-44c86353c4cb",
+    "name": "REVLib",
+    "description": "Library for all REV devices including SPARK Flex, SPARK MAX, and Color Sensor V3",
+    "website": "https://docs.revrobotics.com/brushless/revlib/revlib-overview"
+  },
+  {
+    "uuid": "963ef341-8abd-4981-a969-c8ae3f592e82",
+    "name": "StudicaLib",
+    "description": "Libraries for Studica Products",
+    "website": "https://learn.studica.com/"
+  },
+  {
+    "uuid":"60b2694b-9e6e-4026-81ee-6f167946f4b0",
+    "name": "ThriftyLib",
+    "description": "Libraries for ThriftyBot devices",
+    "website": "https://docs.home.thethriftybot.com/",
+    "instructions": "https://docs.home.thethriftybot.com/"
+  },
+  {
+    "uuid": "a1051e86-a979-4880-a28b-a0d5362d1d96",
+    "name": "Yet Another Mechanism System (Commands v2)",
+    "description": "Mechanism simulation and control framework for Commands v2",
+    "website": "https://yams.yassrobotics.com/"
+  },
+  {
+    "uuid": "9eadd383-6bdc-4107-957a-b50cd3146f17",
+    "name": "Yet Another Mechanism System (Commands v3)",
+    "description": "Mechanism simulation and control framework for Commands v3",
+    "website": "https://yams.yassrobotics.com/"
+  },
+  {
+    "uuid": "1ccce5a4-acd2-4d18-bca3-4b8047188400",
+    "name": "Yet Another Generic Swerve Library (Commands v2)",
+    "description": "YAGSL (Yet Another Generic Swerve Library) is an open-source library designed to simplify and optimize the control, simulation, and configuration of swerve drive systems with support for Commandsv2.",
+    "website": "https://config.yagsl.com/"
+  },
+  {
+    "uuid": "e2b4dc30-23dc-4981-89ef-d2bb52b08928",
+    "name": "Yet Another Generic Swerve Library (Commands v3)",
+    "description": "YAGSL (Yet Another Generic Swerve Library) is an open-source library designed to simplify and optimize the control, simulation, and configuration of swerve drive systems of all types with support for Commandsv3.",
+    "website": "https://config.yagsl.com/"
   }
 ]
