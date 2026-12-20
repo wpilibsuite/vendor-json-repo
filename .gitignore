@@ -4,3 +4,6 @@ bazel-*
 user.bazelrc
 
 bundles
+
++__pycache__/
++*.py[codz]
