@@ -38,4 +38,4 @@ jobs:
         with:
           name: bundles
           path: bundles
-      - run: jf rt upload "bundles/(*)" "vendordeps/vendordep-marketplace/{1}"  --sync-deletes "vendordeps/vendordep-marketplace/" --quiet
+      - run: jf rt upload "bundles/(*)" "vendordeps/vendordep-marketplace/{1}"  --sync-deletes "vendordeps/vendordep-marketplace/" --threads=8
