@@ -111,6 +111,22 @@ Additionally, the following optional keys may be present in a manifest entry:
 
 * `instructions`: URL of an "instructions" page that can be shown after the user installs this library.
 
+### Vendordep compatibility report
+
+`generate_compatibility.py` creates a standalone HTML compatibility matrix. The script requires one or more vendordep directories via `--directories`. If `--metadata` is omitted, the script combines each selected directory's `<directory>_metadata.json` file and includes each UUID once. When a UUID appears in multiple files, the last selected directory supplies its display metadata. The output defaults to `vendordep-compatibility.html`:
+
+```sh
+python generate_compatibility.py --directories 2027_alpha7 2027.1-1
+```
+
+Use `--metadata` to replace the combined metadata, and `--output` to configure the output. For example:
+
+```sh
+python generate_compatibility.py --metadata 2027.1-1_metadata.json --directories 2027.1-1 --output compatibility.html
+```
+
+The bundle workflow generates the report as part of its `bundles` artifact and publishes [`vendordep-compatibility.html`](https://frcmaven.wpi.edu/ui/native/vendordeps/vendordep-marketplace/vendordep-compatibility.html) in the [marketplace bundle repository](https://frcmaven.wpi.edu/ui/native/vendordeps/vendordep-marketplace/).
+
 ## Maintenance documentation
 
 ### Creating new bundles
@@ -119,5 +135,6 @@ To create a new bundle and add it to the CI job to be checked, generated, and pu
 
 * Create a directory (`YEAR/`) and metadata file (`YEAR_metadata.json`) for the bundle. They can be empty for now.
 * In `.github/workflows/generate_bundles.yml`, add the new bundle name to the arguments for `generate_bundles.py`
+* in `.github/workflows/generate_bundles.yml`, include the bundle name to the `--directories` arguments for `generate_compatibility.py`
 * In `.github/workflows/main.yml`, change the `YEAR` environment variable to the name of the new bundle (note: only one bundle is checked by this workflow currently)
 * Add a new test configuration to `BUILD.bazel`
