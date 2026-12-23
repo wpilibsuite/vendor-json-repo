@@ -43,6 +43,18 @@
     "website": "https://docs.ctr-electronics.com/"
   },
   {
+    "uuid": "ab676553-b602-441f-a38d-f1296eff6537",
+    "name": "CTRE-Phoenix (v5)",
+    "description": "Libraries for Phoenix 5 devices",
+    "website": "https://docs.ctr-electronics.com/"
+  },
+  {
+    "uuid": "fbc886a4-2cec-40c0-9835-71086a8cc3df",
+    "name": "CTRE-Phoenix (v5) Replay Compatibility",
+    "description": "Compatibility library for Phoenix 5 when using Phoenix 6 replay.",
+    "website": "https://docs.ctr-electronics.com/"
+  },
+  {
     "uuid": "151ecca8-670b-4026-8160-cdd2679ef2bd",
     "name": "ReduxLib",
     "description": "Redux Robotics",
