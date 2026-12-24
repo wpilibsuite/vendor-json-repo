@@ -38,4 +38,7 @@ jobs:
         with:
           name: bundles
           path: bundles
-      - run: jf rt upload "bundles/(*)" "vendordeps/vendordep-marketplace/{1}"  --sync-deletes "vendordeps/vendordep-marketplace/" --quiet
+      - run: jf rt upload "bundles/(*)" "vendordeps/vendordep-marketplace/{1}"  --sync-deletes "vendordeps/vendordep-marketplace/" --threads=16
+        env:
+          JFROG_CLI_MIN_CHECKSUM_DEPLOY_SIZE_KB: 0
+          JFROG_CLI_LOG_LEVEL: "DEBUG"
