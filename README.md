@@ -125,7 +125,7 @@ Use `--metadata` to replace the combined metadata, and `--output` to configure t
 python generate_compatibility.py --metadata 2027.1-1_metadata.json --directories 2027.1-1 --output compatibility.html
 ```
 
-The bundle workflow generates the report as part of its `bundles` artifact and publishes [`vendordep-compatibility.html`](https://frcmaven.wpi.edu/ui/native/vendordeps/vendordep-marketplace/vendordep-compatibility.html) in the [marketplace bundle repository](https://frcmaven.wpi.edu/ui/native/vendordeps/vendordep-marketplace/).
+On pushes to `main`, the workflow deploys `compatibility_matrix.html` to the root of the `allwpilib-2027` branch in [`wpilibsuite/wpilibsuite.github.io`](https://github.com/wpilibsuite/wpilibsuite.github.io) and triggers its Pages build. The site workflow copies the report to the published [2027 compatibility matrix](https://wpilibsuite.github.io/allwpilib/docs/2027/compatibility_matrix.html).
 
 ## Maintenance documentation
 
@@ -135,6 +135,6 @@ To create a new bundle and add it to the CI job to be checked, generated, and pu
 
 * Create a directory (`YEAR/`) and metadata file (`YEAR_metadata.json`) for the bundle. They can be empty for now.
 * In `.github/workflows/generate_bundles.yml`, add the new bundle name to the arguments for `generate_bundles.py`
-* in `.github/workflows/generate_bundles.yml`, include the bundle name to the `--directories` arguments for `generate_compatibility.py`
+* in `.github/workflows/generate_bundles.yml`, include the bundle name to the `--directories` arguments for `generate_compatibility.py` and if starting a new YEAR, change the allwpilib branch in the publish action.
 * In `.github/workflows/main.yml`, change the `YEAR` environment variable to the name of the new bundle (note: only one bundle is checked by this workflow currently)
 * Add a new test configuration to `BUILD.bazel`

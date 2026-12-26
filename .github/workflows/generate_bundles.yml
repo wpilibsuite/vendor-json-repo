@@ -4,6 +4,9 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   # On main, deploy one at a time and do not interrupt
@@ -18,7 +21,12 @@ jobs:
         with:
           python-version: '3.12'
       - run: python generate_bundles.py -o bundles 2024 2025beta 2025 2026beta 2026 2027_alpha1 2027_alpha5 2027_alpha7 2027.1-1
-      - run: python generate_compatibility.py --directories 2027_alpha7 2027.1-1 --output bundles/vendordep-compatibility-2027.html
+      - run: python generate_compatibility.py --directories 2027_alpha7 2027.1-1 --output site/compatibility_matrix.html
+      - uses: actions/upload-artifact@v6
+        with:
+          name: compatibility-matrix
+          path: site
+          retention-days: 1
       - uses: actions/upload-artifact@v6
         with:
           name: bundles
@@ -40,3 +48,30 @@ jobs:
           name: bundles
           path: bundles
       - run: jf rt upload "bundles/(*)" "vendordeps/vendordep-marketplace/{1}"  --sync-deletes "vendordeps/vendordep-marketplace/" --quiet
+      - uses: actions/download-artifact@v7
+        with:
+          name: compatibility-matrix
+          path: site
+      - name: Install SSH Client
+        uses: webfactory/ssh-agent@v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.GH_DEPLOY_KEY }}
+      - name: Deploy compatibility matrix
+        uses: JamesIves/github-pages-deploy-action@v4.8.0
+        with:
+          ssh-key: true
+          repository-name: wpilibsuite/wpilibsuite.github.io
+          branch: allwpilib-2027
+          clean: false
+          folder: site
+      - name: Trigger Pages build
+        uses: actions/github-script@v9
+        with:
+          github-token: ${{ secrets.DISPATCH_PAT_TOKEN }}
+          script: |
+            github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: 'wpilibsuite.github.io',
+              workflow_id: 'static.yml',
+              ref: 'main',
+            })
