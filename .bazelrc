@@ -16,8 +16,3 @@ build:build_buddy --noslim_profile
 build:build_buddy --experimental_profile_include_target_label
 build:build_buddy --experimental_profile_include_primary_output
 build:build_buddy --nolegacy_important_outputs
-
-build:ci --config=build_buddy
-build:ci --remote_download_minimal
-build:ci --build_metadata=ROLE=CI
-build:ci --build_metadata=VISIBILITY=PUBLIC
