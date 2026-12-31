@@ -9,6 +9,7 @@ import os
 import sys
 import urllib.request
 import uuid
+import xml.etree.ElementTree
 import pathlib
 import re
 from zipfile import ZipFile, BadZipFile
@@ -626,6 +627,99 @@ def parse_wpilib_version(value):
         raise ValueError('one or more parts are too large')
     return tuple(parts)
 
+# A dependency with version "wpilib" GradleRIO substitutes its fixed WPILib version
+# (e.g. "2027.1-1.0-beta") and resolves org.wpilib.* artifacts from the
+# Official WPILib maven repo. Find a compatible version by fetching the maven-metadata.xml 
+# for the artifact and looking for a version that matches the wpilibVersion
+
+WPILIB_MAVEN_URL = 'https://frcmaven.wpi.edu/artifactory/release'
+
+def fetch_wpilib_metadata(group, artifact):
+    """Fetch maven-metadata.xml for a WPILib artifact. Returns bytes
+    or None if it cannot be obtained."""
+    path = '/'.join(group.split('.')) + '/' + artifact + '/maven-metadata.xml'
+
+    if local_maven:
+        try:
+            with open(os.path.join(local_maven, path), 'rb') as f:
+                return f.read()
+        except IOError:
+            return None
+
+    cached_file = cache_directory / path if cache_directory else None
+    if cached_file is not None and cached_file.exists():
+        if verbose >= 2:
+            print(f"Found a cache hit for {cached_file}")
+        return cached_file.read_bytes()
+
+    url = WPILIB_MAVEN_URL + '/' + path
+    if verbose >= 1:
+        print('downloading "{0}"'.format(url))
+    try:
+        with urlopener.open(url) as f:
+            data = f.read()
+    except (urllib.error.URLError, http.client.IncompleteRead):
+        return None
+    if cached_file is not None:
+        cached_file.parent.mkdir(parents=True, exist_ok=True)
+        cached_file.write_bytes(data)
+    return data
+
+def resolve_wpilib_version(group, artifact, triple):
+    """Resolve the "wpilib" version to a published artifact version
+    who has a compatible version.  Returns None if no such
+    version is published (or triple is None)."""
+    if triple is None:
+        return None
+
+    data = fetch_wpilib_metadata(group, artifact)
+    if data is None:
+        return None
+
+    try:
+        root = xml.etree.ElementTree.fromstring(data)
+    except xml.etree.ElementTree.ParseError:
+        warn('could not parse WPILib maven metadata for {0}:{1}'.format(group, artifact))
+        return None
+
+    prefix = '{0}.{1}-{2}'.format(*triple)
+
+    def compatible(elem):
+        if elem is None or elem.text is None:
+            return False
+        version = elem.text.strip()
+        return version.startswith(prefix + '.') or version.startswith(prefix + '-')
+
+    for elem in root.findall('./versioning/release'):
+        if compatible(elem):
+            return elem.text.strip()
+    for elem in root.findall('./versioning/latest'):
+        if compatible(elem):
+            return elem.text.strip()
+    for elem in root.findall('./versioning/versions/version'):
+        if compatible(elem):
+            return elem.text.strip()
+    return None
+
+def make_dep_fetcher(urls, dep, ext, wpilib_triple):
+    """Create a MavenFetcher for a dependency, resolving the "wpilib"
+    version against the Official WPILib maven repo.  Returns
+    None (after reporting an error) if the sentinel cannot be resolved."""
+    version = dep['version']
+    if version != 'wpilib':
+        return MavenFetcher(urls, dep['groupId'], dep['artifactId'], version, ext)
+
+    resolved = resolve_wpilib_version(dep['groupId'], dep['artifactId'], wpilib_triple)
+    if resolved is None:
+        if wpilib_triple is None:
+            error('could not resolve "wpilib" version for {0}:{1}: no "wpilibVersion" compatibility version available'.format(dep['groupId'], dep['artifactId']))
+        else:
+            error('could not resolve "wpilib" version for {0}:{1}: no published WPILib version matches wpilibVersion "{2}" on {3}'.format(dep['groupId'], dep['artifactId'], '{0}.{1}-{2}'.format(*wpilib_triple), WPILIB_MAVEN_URL))
+        return None
+
+    info('resolved "wpilib" version "{0}" for {1}:{2}'.format(resolved, dep['groupId'], dep['artifactId']))
+    return MavenFetcher([WPILIB_MAVEN_URL], dep['groupId'], dep['artifactId'], resolved, ext)
+
 #
 # Top level checks
 #
@@ -653,6 +747,7 @@ def check_file(filename):
     for key in ('frcYear', 'wpilibYear', 'wpilibVersion'):
         if key in j and key != expected_key:
             error('"{0}" key is not allowed in directory "{1}"; expected "{2}"'.format(key, parent_dir, expected_key))
+    wpilib_triple = None
     if expected_key not in j:
         error('missing "{0}" key'.format(expected_key))
         wpilibYear = wpilibYearOnly = ''
@@ -667,6 +762,7 @@ def check_file(filename):
         else:
             wpilibYear = str(year)
             wpilibYearOnly = wpilibYear
+            wpilib_triple = (year, image_breaking, wpilib_breaking)
             expected_dir = '{0}.{1}-{2}'.format(year, image_breaking, wpilib_breaking)
             if parent_dir != expected_dir:
                 error('wpilibVersion "{0}" does not match parent directory "{1}"; expected "{2}"'.format(value, parent_dir, expected_dir))
@@ -734,21 +830,24 @@ def check_file(filename):
     # fetch each artifact from one repo, but warn otherwise (as things may not
     # yet be mirrored, for example).
     for n, dep in enumerate(j['javaDependencies']):
-        fetcher = MavenFetcher(j['mavenUrls'], dep['groupId'], dep['artifactId'], dep['version'], 'jar')
         message_context.append('javaDep.{0}'.format(n))
-        check_java_artifacts(dep, fetcher)
+        fetcher = make_dep_fetcher(j['mavenUrls'], dep, 'jar', wpilib_triple)
+        if fetcher is not None:
+            check_java_artifacts(dep, fetcher)
         message_context.pop()
 
     for n, dep in enumerate(j['cppDependencies']):
-        fetcher = MavenFetcher(j['mavenUrls'], dep['groupId'], dep['artifactId'], dep['version'], 'zip')
         message_context.append('cppDep.{0}'.format(n))
-        check_cpp_artifacts(dep, fetcher, wpilibYear)
+        fetcher = make_dep_fetcher(j['mavenUrls'], dep, 'zip', wpilib_triple)
+        if fetcher is not None:
+            check_cpp_artifacts(dep, fetcher, wpilibYear)
         message_context.pop()
 
     for n, dep in enumerate(j['jniDependencies']):
-        fetcher = MavenFetcher(j['mavenUrls'], dep['groupId'], dep['artifactId'], dep['version'], 'jar' if dep['isJar'] else 'zip')
         message_context.append('jniDep.{0}'.format(n))
-        check_jni_artifacts(dep, fetcher, wpilibYear)
+        fetcher = make_dep_fetcher(j['mavenUrls'], dep, 'jar' if dep['isJar'] else 'zip', wpilib_triple)
+        if fetcher is not None:
+            check_jni_artifacts(dep, fetcher, wpilibYear)
         message_context.pop()
 
 #
